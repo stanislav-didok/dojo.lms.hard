@@ -1,0 +1,131 @@
+import { expect } from "@playwright/test";
+import {
+  answersArray,
+  CourseData,
+  SectionData,
+  sectionName,
+} from "../test-data/test-data";
+import { BasePage } from "./BasePage";
+import { ConfirmDialogPage } from "./ConfirmDialogPage";
+
+export class AdminPage extends BasePage {
+  path = "/admin/courses";
+  confirmDialogPage = new ConfirmDialogPage(this.page);
+
+  navHeadingCheck = async () => {
+    await expect(
+      this.page.getByRole("heading", {
+        name: "Керування курсами",
+        exact: true,
+      }),
+    ).toBeVisible();
+  };
+
+  navToAdminCourses = async () => {
+    await this.page.getByRole("link", { name: "Керування курсами" }).click();
+    await this.navHeadingCheck();
+  };
+
+  adminNav = async () => {
+    await this.navToAdminCourses();
+    await this.page
+      .getByRole("link", { name: "Перші кроки в автоматизації" })
+      .click();
+  };
+  courseCreate = async ({ title, text, category }: CourseData) => {
+    await this.navToAdminCourses();
+    await this.page.getByRole("textbox", { name: "Назва курсу" }).fill(title);
+    await this.page
+      .getByRole("textbox", { name: "Опис курсу (Markdown)" })
+      .fill(text);
+    await this.page.getByRole("textbox", { name: "Категорія" }).fill(category);
+    await this.page.getByRole("button", { name: "Створити курс" }).click();
+    await expect(
+      this.page.getByRole("heading", {
+        name: "Налаштування курсу",
+        exact: true,
+      }),
+    ).toBeVisible();
+  };
+  coursePublish = async () => {
+    await this.page.getByRole("checkbox", { name: "Опубліковано" }).check();
+    await this.page.getByRole("button", { name: "Зберегти курс" }).click();
+    await expect(
+      this.page.getByText("Збережено", { exact: true }),
+    ).toBeVisible();
+  };
+  courseDelete = async () => {
+    await this.confirmDialogPage.confirmDialog();
+    await this.page.getByRole("button", { name: "Видалити курс" }).click();
+    await this.navHeadingCheck();
+  };
+  sectionCreate = async ({
+    title,
+    text,
+    video,
+    homeworkTitle,
+    checkPublish = true,
+  }: SectionData) => {
+    await this.page.getByText("Новий розділ").click();
+    await this.page.getByRole("textbox", { name: "Назва розділу" }).fill(title);
+    await this.page.getByRole("button", { name: "Створити розділ" }).click();
+    await this.page
+      .getByRole("textbox", { name: "Конспект (Markdown)" })
+      .fill(text);
+    await this.page
+      .getByRole("textbox", { name: "Посилання на відео" })
+      .fill(video);
+    await this.page
+      .getByRole("textbox", { name: "Домашнє завдання (Markdown)" })
+      .fill(homeworkTitle);
+    if (checkPublish) {
+      await this.page.getByRole("checkbox", { name: "Опубліковано" }).check();
+    }
+    await this.page.getByRole("button", { name: "Зберегти розділ" }).click();
+    await expect(
+      this.page.getByText("Збережено", { exact: true }),
+    ).toBeVisible();
+  };
+  navToExerciseCreate = async () => {
+    await this.page.getByRole("link", { name: sectionName }).click();
+    await expect(
+      this.page.getByRole("button", { name: "Зберегти розділ" }),
+    ).toBeVisible();
+  };
+  exerciseCreate = async (title: string) => {
+    await this.page.getByText("Нова вправа").click();
+    await this.page.getByRole("textbox", { name: "Назва вправи" }).fill(title);
+    await this.page
+      .getByRole("textbox", { name: "Умова" })
+      .fill("Вибери варіант 4");
+    await this.page
+      .getByRole("textbox", { name: "Варіанти тесту (JSON" })
+      .fill(JSON.stringify(answersArray));
+    await this.page
+      .getByRole("spinbutton", {
+        name: "Правильна відповідь тесту (нумерація від 0)",
+      })
+      .fill("3");
+    await this.page.getByRole("button", { name: "Додати вправу" }).click();
+    await expect(this.page.getByText(`${title} · Тест`)).toBeVisible();
+  };
+  publishSection = async () => {
+    await this.adminNav();
+    await this.navToExerciseCreate();
+    await this.page.getByRole("checkbox", { name: "Опубліковано" }).check();
+    await this.page.getByRole("button", { name: "Зберегти розділ" }).click();
+    await expect(
+      this.page.getByText("Збережено", { exact: true }),
+    ).toBeVisible();
+  };
+  sectionDelete = async () => {
+    await this.confirmDialogPage.confirmDialog();
+    await this.page.getByRole("button", { name: "Видалити розділ" }).click();
+    await expect(
+      this.page.getByRole("heading", {
+        name: "Перші кроки в автоматизації",
+        level: 1,
+      }),
+    ).toBeVisible();
+  };
+}

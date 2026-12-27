@@ -1,8 +1,8 @@
 import {
   test as base,
   expect,
-  type Page,
   type APIRequestContext,
+  type Page,
 } from "@playwright/test";
 export const origin = "http://127.0.0.1:3106";
 export const test = base;
@@ -40,4 +40,14 @@ export async function createCourse(
   });
   expect(response.status()).toBe(201);
   return (await response.json()).id as string;
+}
+export async function studentCreateCourse403(request: APIRequestContext) {
+  const response = await request.post("/api/courses", {
+    headers: { Origin: origin },
+    data: {
+      title: "Course " + Date.now(),
+      published: true,
+    },
+  });
+  expect(response.status()).toBe(403);
 }

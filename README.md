@@ -78,3 +78,45 @@ Chromium локально відображає на 127.0.0.1; `/etc/hosts` не
 власників функціоналу. [Тест-план](docs/testing/capstone.md) містить приклади
 завдань для студентів. Готові тести в `tests/` — регресійна перевірка стенда;
 викладач може тримати їх окремо від студентського репозиторію тестів.
+
+## Автотести Playwright (випускний проєкт)
+
+Власні тести лежать у `tests/e2e/` та `tests/api/` поряд із готовими
+(`lms.spec.ts`, `security.spec.ts`). Вони написані на TypeScript з Page Object
+Model і фікстурами Playwright, запускаються в Chromium і Firefox.
+
+### Що покрито
+
+| Область                   | Файл                                                      | Сценарії                                                                                                                       |
+| ------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Реєстрація                | `tests/e2e/registration.spec.ts`                          | валідна реєстрація; DDT невалідних значень (ім'я, email, порожній пароль)                                                       |
+| Вхід і вихід              | `tests/e2e/login.spec.ts`                                 | DDT входу за ролями; неправильний пароль; сесія після reload; вихід і закритий `/dashboard`                                    |
+| Права ролей               | `tests/e2e/student-admin-actions.spec.ts`                 | студент не бачить адмінку і перенаправляється з `/admin/courses`                                                               |
+| Права ролей (API)         | `tests/api/student-cannot-create-course.spec.ts`          | студент отримує 403 на створення курсу                                                                                         |
+| Публікація курсу          | `tests/e2e/admin-student-course-publish.spec.ts`          | адмін створює чернетку, студент її не бачить, після публікації бачить; два контексти браузера одночасно                        |
+| Пошук і категорії каталогу | `tests/e2e/search-function-result-check.spec.ts`          | DDT на seed-курсі (3 рядки); два тести на курсі, який створює фікстура через API (за назвою; за назвою й категорією)          |
+
+### Структура
+
+- `tests/fixtures/fixtures.ts`: фікстури (POM, вхід за ролями, дві ролі одночасно, `courseApiCreate`).
+- `tests/pages/PageObjects/`: сторінки й модальні вікна (`BasePage`, `LoginPage`, `RegistrationPage`, `DashboardPage`, `AdminPage`, `StudentPage`, `CourseStatusPage`, `SearchPage`, `ConfirmDialogPage`).
+- `tests/pages/test-data/test-data.ts`: типи й дані для DDT.
+- `tests/support/helpers.ts`: API-хелпери (`apiLogin`, `createCourse`).
+
+Фікстура `courseApiCreate` входить адміном через API, створює опублікований
+курс з унікальними назвою й категорією і видаляє його після тесту.
+
+### Запуск
+
+```bash
+npm ci
+npm run build
+npx playwright install chromium firefox
+npm run test:chromium
+npm run test:firefox
+```
+
+Браузери запускайте окремими командами. Сайт піднімати не потрібно:
+Playwright сам запускає production-сервер на `127.0.0.1:3106` з тимчасовою
+базою. Окремий файл: `npx playwright test login`. Перевірка коду:
+`npm run lint`.

@@ -10,12 +10,27 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:3106",
     trace: "retain-on-failure",
-    ...devices["Desktop Chrome"],
   },
   webServer: {
     command: "node scripts/e2e-server.mjs",
     url: "http://127.0.0.1:3106/api/health",
-    reuseExistingServer: false,
+    reuseExistingServer: !process.env.CI,
     timeout: 30000,
   },
+
+  projects: [
+    {
+      name: "chromium",
+      use: {
+        ...devices["Desktop Chrome"],
+      },
+    },
+
+    {
+      name: "firefox",
+      use: {
+        ...devices["Desktop Firefox"],
+      },
+    },
+  ],
 });

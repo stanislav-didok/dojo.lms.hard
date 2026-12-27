@@ -9,3 +9,6 @@ temp/
 release/
 *.tsbuildinfo
 .DS_Store
+
+# Claude Code session backups
+.claude/backup/

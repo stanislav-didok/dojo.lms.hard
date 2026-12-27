@@ -100,5 +100,23 @@
     "jsx-a11y/no-noninteractive-tabindex": "off",
     "jsx-a11y/no-static-element-interactions": "off",
     "jsx-a11y/prefer-tag-over-role": "off"
-  }
+  },
+  "overrides": [
+    {
+      // Playwright fixtures call `use(...)`, which is not a React hook.
+      "files": ["tests/fixtures/**"],
+      "rules": {
+        "react/rules-of-hooks": "off",
+        // Playwright вимагає шаблон `{}` для фікстури без залежностей.
+        "no-empty-pattern": "off"
+      }
+    },
+    {
+      // Фікстури `loginAs*` замовляються заради побічного ефекту (вхід), значення не використовується.
+      "files": ["tests/e2e/**"],
+      "rules": {
+        "no-unused-vars": ["warn", { "argsIgnorePattern": "^loginAs" }]
+      }
+    }
+  ]
 }
