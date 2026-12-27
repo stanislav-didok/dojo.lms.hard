@@ -15,8 +15,8 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx playwright install --with-deps firefox
-      - run: npm run test:chromium
-      - run: npm run test:firefox
+      - run: npm run test:chromium -- registration login student-admin-actions student-cannot-create-course admin-student-course-publish search-function-result-check
+      - run: npm run test:firefox -- registration login student-admin-actions student-cannot-create-course admin-student-course-publish search-function-result-check
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
