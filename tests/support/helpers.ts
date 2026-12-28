@@ -5,6 +5,7 @@ import {
   type Page,
 } from "@playwright/test";
 export const origin = "http://127.0.0.1:3106";
+export const studentStatePath = "playwright/.auth/student.json";
 export const test = base;
 export { expect };
 export async function login(page: Page, role: "admin" | "student" = "admin") {

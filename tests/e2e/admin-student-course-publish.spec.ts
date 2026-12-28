@@ -36,7 +36,7 @@ test.describe("Admin publish and student checks course", () => {
       await adminSession.adminPage.coursePublish();
     });
     await test.step("Student checks that the course is available after page reload", async () => {
-      await studentSession.studentPage.reloadPage();
+      await studentSession.courseStatusPage.reloadPage();
       await studentSession.courseStatusPage.courseIsVisibleCheck(
         courseData.title,
       );

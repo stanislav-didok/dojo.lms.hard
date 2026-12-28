@@ -1,9 +1,11 @@
 import { test } from "../fixtures/fixtures";
 import { defaultCourseTitle, searchData } from "../pages/test-data/test-data";
+import { studentStatePath } from "../support/helpers";
 
 test.describe("course catalog search", () => {
+  test.use({ storageState: studentStatePath });
   for (const search of searchData) {
-    test(search.title, async ({ searchPage, loginAsStudent }) => {
+    test(search.title, async ({ searchPage }) => {
       await test.step("open catalog of courses", async () => {
         await searchPage.openCoursesCatalogCheck();
       });
@@ -17,7 +19,6 @@ test.describe("course catalog search", () => {
   }
   test("newly created by api course is found by title", async ({
     courseApiCreate,
-    loginAsStudent,
     searchPage,
   }) => {
     await test.step("open catalog of courses", async () => {
@@ -32,7 +33,6 @@ test.describe("course catalog search", () => {
   });
   test("newly created by api course is found by title and category", async ({
     courseApiCreate,
-    loginAsStudent,
     searchPage,
   }) => {
     await test.step("open catalog of courses", async () => {

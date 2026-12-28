@@ -6,7 +6,6 @@ import { DashboardPage } from "../pages/PageObjects/DashboardPage";
 import { LoginPage } from "../pages/PageObjects/LoginPage";
 import { RegistrationPage } from "../pages/PageObjects/RegistrationPage";
 import { SearchPage } from "../pages/PageObjects/SearchPage";
-import { StudentPage } from "../pages/PageObjects/StudentPage";
 import {
   adminPassword,
   adminUsername,
@@ -26,7 +25,6 @@ type AdminSession = {
 
 type StudentSession = {
   loginPage: LoginPage;
-  studentPage: StudentPage;
   courseStatusPage: CourseStatusPage;
 };
 
@@ -35,7 +33,6 @@ type MyFixtures = {
   loginPage: LoginPage;
   dashboardPage: DashboardPage;
   adminPage: AdminPage;
-  studentPage: StudentPage;
   adminSession: AdminSession;
   studentSession: StudentSession;
   courseData: CourseData;
@@ -66,11 +63,6 @@ export const test = base.extend<MyFixtures>({
 
     await use(adminPage);
   },
-  studentPage: async ({ page }, use) => {
-    const studentPage = new StudentPage(page);
-
-    await use(studentPage);
-  },
   adminSession: async ({ browser }, use) => {
     const adminContext = await browser.newContext();
     const adminSession = await adminContext.newPage();
@@ -91,7 +83,6 @@ export const test = base.extend<MyFixtures>({
     const studentSession = await studentContext.newPage();
     await use({
       loginPage: new LoginPage(studentSession),
-      studentPage: new StudentPage(studentSession),
       courseStatusPage: new CourseStatusPage(studentSession),
     });
     await studentContext.close();

@@ -99,9 +99,11 @@ Model і фікстурами Playwright, запускаються в Chromium �
 ### Структура
 
 - `tests/fixtures/fixtures.ts`: фікстури (POM, вхід за ролями, дві ролі одночасно, `courseApiCreate`).
-- `tests/pages/PageObjects/`: сторінки й модальні вікна (`BasePage`, `LoginPage`, `RegistrationPage`, `DashboardPage`, `AdminPage`, `StudentPage`, `CourseStatusPage`, `SearchPage`, `ConfirmDialogPage`).
+- `tests/pages/PageObjects/`: сторінки й модальні вікна (`BasePage`, `LoginPage`, `RegistrationPage`, `DashboardPage`, `AdminPage`, `CourseStatusPage`, `SearchPage`, `ConfirmDialogPage`).
 - `tests/pages/test-data/test-data.ts`: типи й дані для DDT.
 - `tests/support/helpers.ts`: API-хелпери (`apiLogin`, `createCourse`).
+- `tests/auth.setup.ts`: один раз входить студентом через API і зберігає сесію
+  (`storageState`), яку використовують тести пошуку.
 
 Фікстура `courseApiCreate` входить адміном через API, створює опублікований
 курс з унікальними назвою й категорією і видаляє його після тесту.

@@ -27,7 +27,7 @@
 ## Структура
 - Конфіг: `playwright.config.ts` (testDir `./tests`, workers 1, baseURL 127.0.0.1:3106, проєкти chromium і firefox, `reuseExistingServer: !process.env.CI`)
 - Фікстури: `tests/fixtures/fixtures.ts`
-- POM: `tests/pages/PageObjects/`: `BasePage`, `RegistrationPage`, `LoginPage`, `DashboardPage`, `AdminPage`, `StudentPage`, `CourseStatusPage`, `ConfirmDialogPage`, `SearchPage`
+- POM: `tests/pages/PageObjects/`: `BasePage`, `RegistrationPage`, `LoginPage`, `DashboardPage`, `AdminPage`, `CourseStatusPage`, `ConfirmDialogPage`, `SearchPage`
 - Дані: `tests/pages/test-data/test-data.ts` (типи `RegistrationData`, `LoginData`, `SectionData`, `SearchData`; масиви `invalidValues`, `loginData`, `searchData`; константа `defaultCourseTitle` для seed-курсу)
 - API-хелпери: `tests/support/helpers.ts` (`apiLogin`, `createCourse`, `studentCreateCourse403`, константа `origin`)
 - Тести: `tests/e2e/registration.spec.ts`, `login.spec.ts`, `student-admin-actions.spec.ts`, `admin-student-course-publish.spec.ts`, `search-function-result-check.spec.ts`, `tests/api/student-cannot-create-course.spec.ts`
@@ -55,7 +55,8 @@
 - Seed має один опублікований курс «Перші кроки в автоматизації» з категорією «Автоматизація».
 - Два види тестів пошуку: DDT на seed (`searchData`, `found: boolean`, метод `searchResultCheck(found, title)` з `if`) і два тести на курсі з фікстури `courseApiCreate`. Дані seed-тестів не залежать від фікстури, тому вона там не замовляється.
 - Фікстура `courseApiCreate`: адмін через `apiLogin`, створює опублікований курс з унікальними назвою й категорією (`faker`), віддає `{ id, title, category }`, після `use` видаляє курс через `DELETE /api/courses/:id` (потрібні `Origin` і `data: {}`).
-- Вхід студента в тестах каталогу: фікстура `loginAsStudent` замовляється заради побічного ефекту; каталог без входу не перевірявся.
+- Сесія: `tests/auth.setup.ts` (проєкт `setup`, залежність обох браузерів) входить студентом через API і пише `playwright/.auth/student.json` (у `.gitignore`); спека пошуку бере його через `test.use`. Тест виходу входить лише через форму: вихід видаляє сесію на сервері.
+- Ліміт застосунку: 20 входів на email за 15 хв; повторні локальні прогони на тому самому сервері дають «Забагато спроб», лікується перезапуском сервера на 3106.
 
 ## Зроблено (12 тестів, 6 спек-файлів)
 - Реєстрація: валідна; DDT невалідних (ім'я, email, порожній пароль).
@@ -84,6 +85,6 @@
 
 ## Наступні кроки
 - Прибирання: фікстура видаляє створених студентів через `DELETE /api/users/:id` (адмін); курси `courseApiCreate` уже прибираються.
-- Бажане: вхід через API і `storageState`, перевірка помилок консолі, tsconfig paths.
+- Бажане: перевірка помилок консолі, tsconfig paths.
 - Перед здачею: переконатися, що CI зелений; `next-env.d.ts` не комітити (переписує `next dev`).
 - Дрібниці: одруки в назвах (`succesfull`), зайвий `async` у `describe` (користувач свідомо лишає).

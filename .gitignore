@@ -12,3 +12,4 @@ release/
 
 # Claude Code session backups
 .claude/backup/
+playwright/.auth/
