@@ -1,3 +1,10 @@
 {
-  "git.openRepositoryInParentFolders": "never"
+  "git.openRepositoryInParentFolders": "never",
+  "cSpell.words": [
+    "Automatisation",
+    "succesfull",
+    "succesfully",
+    "succsecfull",
+    "succseed"
+  ]
 }
